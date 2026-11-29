@@ -43,7 +43,7 @@ Se eligió **A** con el stack pedido: Spring Boot (Java 21) + Ionic/Angular + Po
 
 ```
 Dos repositorios:
-postresMor-backend   Spring Boot 4, Java 21, Postgres, Flyway. Railway con Docker (railway.toml). Incluye docs/diseno.md.
+postresMor-backend   Spring Boot 4, Java 21, Postgres, Flyway. Railway con Docker. Incluye docs/diseno.md.
 postresMor-frontend  Ionic + Angular + Capacitor → .apk Android.
 ```
 
@@ -101,7 +101,7 @@ Seguridad: HTTP Basic con un único usuario definido por variables de entorno
 
 ### Despliegue
 
-- **Railway:** proyecto con dos servicios: el backend (repo `postresMor-backend`, Docker, `railway.toml`)
+- **Railway:** proyecto con dos servicios: el backend (repo `postresMor-backend`, Docker; healthcheck y reinicio configurados en el servicio)
   y Postgres (volumen permanente). El backend se conecta por la red privada con variables de referencia:
   `DB_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}`,
   `DB_USUARIO=${{Postgres.PGUSER}}`, `DB_CLAVE=${{Postgres.PGPASSWORD}}`, más `APP_USUARIO`, `APP_CLAVE`.

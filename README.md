@@ -37,23 +37,21 @@ docker compose up --build
 ./mvnw test
 ```
 
-## Desplegar en Railway (backend + Postgres)
+## Despliegue en Railway
 
-Railway guarda la base en un disco permanente y el servidor no se apaga.
+- Proyecto `postres-mor` con dos servicios: `backend` (este repo, rama `main`, se construye con el `Dockerfile`)
+  y `Postgres` (volumen permanente). Cada `push` a `main` redespliega el backend.
+- Dirección pública: https://backend-production-000b40eb.up.railway.app (salud: `/api/health`).
+- Ajustes del servicio (en el panel, no en archivos): healthcheck `/api/health` con 300 s, reinicio `ON_FAILURE` (5 intentos).
+- Variables del servicio `backend`:
 
-1. En https://railway.com: **New Project → Deploy from GitHub repo** → `postresMor-backend`.
-   Railway detecta `railway.toml` y construye con el `Dockerfile`.
-2. En el proyecto: **Create → Database → Add PostgreSQL** (servicio `Postgres`).
-3. En el servicio del backend, **Variables**:
+  | Variable | Valor |
+  |---|---|
+  | `DB_URL` | `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}` |
+  | `DB_USUARIO` | `${{Postgres.PGUSER}}` |
+  | `DB_CLAVE` | `${{Postgres.PGPASSWORD}}` |
+  | `APP_USUARIO` | `mor` |
+  | `APP_CLAVE` | la clave de la app (solo en Railway, nunca en el código) |
 
-   | Variable | Valor |
-   |---|---|
-   | `DB_URL` | `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}` |
-   | `DB_USUARIO` | `${{Postgres.PGUSER}}` |
-   | `DB_CLAVE` | `${{Postgres.PGPASSWORD}}` |
-   | `APP_USUARIO` | el usuario de la app (ej. `mor`) |
-   | `APP_CLAVE` | una clave fuerte |
-
-   Las tres primeras se escriben tal cual: Railway las reemplaza y conecta por la red privada.
-4. **Settings → Networking → Generate Domain**.
-5. Abre `https://<tu-dominio>.up.railway.app/api/health` → `{"estado":"ok"}`. Las tablas se crean solas (Flyway).
+  Las de Postgres son referencias: Railway las reemplaza y conecta por la red privada.
+- Las tablas se crean solas al arrancar (Flyway).
