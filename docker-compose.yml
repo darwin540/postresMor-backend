@@ -1,0 +1,19 @@
+# Para probar en el computador: Postgres + backend (desde esta carpeta).  docker compose up --build
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: postresmor
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]
+  api:
+    build: .
+    depends_on: [db]
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/postresmor
+      DB_USUARIO: postgres
+      DB_CLAVE: postgres
+      APP_USUARIO: mor
+      APP_CLAVE: local123
+    ports: ["8080:8080"]
