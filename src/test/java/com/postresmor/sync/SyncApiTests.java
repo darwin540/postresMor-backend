@@ -162,6 +162,29 @@ class SyncApiTests {
                 .andExpect(jsonPath("$.pedidos[?(@.id=='%s')]".formatted(pedido), empty()));
     }
 
+    @Test
+    void unPagoDeUnPedidoQueNoExisteSeRechazaSinFrenarAlResto() throws Exception {
+        // La base lo rechaza por llave foránea (no por validación): debe ir a "rechazados", no dar error 500.
+        String pedidoInexistente = UUID.randomUUID().toString();
+        String lote = """
+                {
+                  "clientes":[{"id":"%s","actualizadoEn":"2026-11-28T10:00:00Z","nombre":"Luis"}],
+                  "pagos":[{"id":"%s","actualizadoEn":"2026-11-28T10:00:00Z","pedidoId":"%s",
+                    "monto":10000,"metodo":"EFECTIVO","fecha":"2026-11-28"}]
+                }
+                """.formatted(cliente, pago, pedidoInexistente);
+
+        subir(lote)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.guardados").value(1))
+                .andExpect(jsonPath("$.rechazados[*].id", contains(pago)))
+                .andExpect(jsonPath("$.rechazados[0].coleccion").value("pagos"));
+
+        mvc.perform(get("/api/sync").with(httpBasic("mor", "clave-de-prueba")))
+                .andExpect(jsonPath("$.clientes[?(@.id=='%s')].nombre".formatted(cliente)).value("Luis"))
+                .andExpect(jsonPath("$.pagos[?(@.id=='%s')]".formatted(pago), empty()));
+    }
+
     private ResultActions subir(String json) throws Exception {
         return mvc.perform(post("/api/sync")
                 .with(httpBasic("mor", "clave-de-prueba"))
