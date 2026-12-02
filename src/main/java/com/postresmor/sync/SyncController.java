@@ -34,7 +34,7 @@ public class SyncController {
     }
 
     @PostMapping("/sync")
-    public Map<String, Integer> subir(@RequestBody CambiosSync cambios) {
-        return Map.of("guardados", sync.recibir(cambios));
+    public ResultadoSync subir(@RequestBody CambiosSync cambios) {
+        return sync.recibir(cambios);
     }
 }

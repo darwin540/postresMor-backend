@@ -136,12 +136,30 @@ class SyncApiTests {
     }
 
     @Test
-    void rechazaPedidoSinCliente() throws Exception {
+    void unRegistroMaloNoFrenaAlRestoDelLote() throws Exception {
+        String bueno = UUID.randomUUID().toString();
+        String malo = UUID.randomUUID().toString();
         String lote = """
-                {"pedidos":[{"id":"%s","actualizadoEn":"2026-11-28T10:00:00Z","fechaPedido":"2026-11-28",
-                  "estado":"PENDIENTE","items":[]}]}
-                """.formatted(pedido);
-        subir(lote).andExpect(status().isBadRequest());
+                {
+                  "clientes":[
+                    {"id":"%s","actualizadoEn":"2026-11-28T10:00:00Z","nombre":"Ana"},
+                    {"id":"%s","actualizadoEn":"2026-11-28T10:00:00Z"}
+                  ],
+                  "pedidos":[{"id":"%s","actualizadoEn":"2026-11-28T10:00:00Z","fechaPedido":"2026-11-28",
+                    "estado":"PENDIENTE","items":[]}]
+                }
+                """.formatted(bueno, malo, pedido);
+
+        subir(lote)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.guardados").value(1))
+                .andExpect(jsonPath("$.rechazados", hasSize(2)))
+                .andExpect(jsonPath("$.rechazados[*].id", contains(malo, pedido)));
+
+        mvc.perform(get("/api/sync").with(httpBasic("mor", "clave-de-prueba")))
+                .andExpect(jsonPath("$.clientes[?(@.id=='%s')].nombre".formatted(bueno)).value("Ana"))
+                .andExpect(jsonPath("$.clientes[?(@.id=='%s')]".formatted(malo), empty()))
+                .andExpect(jsonPath("$.pedidos[?(@.id=='%s')]".formatted(pedido), empty()));
     }
 
     private ResultActions subir(String json) throws Exception {
